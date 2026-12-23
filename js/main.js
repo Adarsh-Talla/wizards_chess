@@ -10,7 +10,7 @@ import {
     createCoordTexture,
 } from './textures.js';
 import { createRealisticSculptedPiece } from './pieces.js';
-import { chooseBestMove } from './ai.js';
+import { chooseBestMove, evaluateBoard } from './ai.js';
 
 /***********************************************************************
  * 3. THREE.JS SCENE, GOTHIC CATHEDRAL & PBR MATERIALS
@@ -1637,7 +1637,7 @@ function updateHUD() {
     document.getElementById('captured-black').textContent = capBlack.join('');
     document.getElementById('captured-white').textContent = capWhite.join('');
 
-    const matDiff = Math.round(evaluateBoard() / 100);
+    const matDiff = Math.round(evaluateBoard(chess) / 100);
     const evalEl = document.getElementById('eval-score');
     if (matDiff > 0) evalEl.textContent = `Marble +${matDiff}`;
     else if (matDiff < 0) evalEl.textContent = `Obsidian +${Math.abs(matDiff)}`;
@@ -2137,9 +2137,15 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-window.onload = function () {
+function bootApp() {
     applyResponsiveCameraFraming(true);
     syncBoardMeshesFull();
     initOnlinePvP();
     animate();
-};
+}
+
+if (document.readyState === 'complete') {
+    bootApp();
+} else {
+    window.addEventListener('load', bootApp, { once: true });
+}
